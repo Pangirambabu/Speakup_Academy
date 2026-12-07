@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: speakup-academy
+    runtime: node
+    buildCommand: npm install --prefix frontend && npm run build
+    startCommand: npm start

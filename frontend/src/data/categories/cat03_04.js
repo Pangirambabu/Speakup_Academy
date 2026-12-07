@@ -91,6 +91,9 @@ export const FRIENDS_CONVERSATIONS_CATEGORY = {
   dialogues: [
     {
       title: 'Weekend Movie Plan',
+      situation: 'Making plans with friends',
+      roleA: 'Arjun',
+      roleB: 'Vamsi',
       lines: [
         { speaker: 'A', en: 'Hey! Are we still on for the movie tonight?', te: 'హే! ఈరోజు రాత్రి సినిమా ప్లాన్ ఇంకా ఉందా?' },
         { speaker: 'B', en: 'Yes, count me in! What time should we meet?', te: 'అవును, నన్ను కూడా లెక్కలో వేసుకో! మనం ఎన్ని గంటలకు కలవాలి?' },
@@ -100,10 +103,50 @@ export const FRIENDS_CONVERSATIONS_CATEGORY = {
     },
     {
       title: 'Encouraging a Friend Before Exams',
+      situation: 'Helping a stressed friend',
+      roleA: 'Sneha',
+      roleB: 'Kavya',
       lines: [
         { speaker: 'A', en: 'How is your exam preparation going? You look stressed.', te: 'నీ పరీక్షల సన్నద్ధత ఎలా సాగుతోంది? నువ్వు కొంచెం ఒత్తిడిగా కనిపిస్తున్నావు.' },
         { speaker: 'B', en: 'I am struggling a bit with two chapters.', te: 'రెండు చాప్టర్లతో నాకు కొంచెం కష్టంగా ఉంది.' },
         { speaker: 'A', en: 'Do not worry too much. Let us revise them together tonight!', te: 'ఎక్కువగా ఆలోచించకు. మనం ఈరోజు రాత్రి కలిసి రివైజ్ చేసుకుందాం!' },
+        { speaker: 'B', en: 'Thank you! That would really help me.', te: 'ధన్యవాదాలు! అది నాకు నిజంగా చాలా సహాయపడుతుంది.' },
+      ],
+    },
+    {
+      title: 'Introducing a New Friend',
+      situation: 'Connecting two friends at the canteen',
+      roleA: 'Ravi',
+      roleB: 'Karthik',
+      lines: [
+        { speaker: 'A', en: 'Hey, meet my friend Karthik; he recently moved from Nellore.', te: 'హే, నా స్నేహితుడు కార్తీక్‌ను కలువు; అతను ఇటీవలే నెల్లూరు నుండి వచ్చాడు.' },
+        { speaker: 'B', en: 'Nice to meet you! Ravi has told me a lot about you.', te: 'మిమ్మల్ని కలవడం చాలా ఆనందంగా ఉంది! రవి మీ గురించి చాలా చెప్పాడు.' },
+        { speaker: 'A', en: 'You both share an interest in cricket and photography.', te: 'మీ ఇద్దరికీ క్రికెట్ మరియు ఫోటోగ్రఫీ అంటే చాలా ఆసక్తి ఉంది.' },
+        { speaker: 'B', en: 'Awesome! I am sure we will get along really well.', te: 'అద్భుతం! మనం చాలా త్వరగా కలిసిపోతామని నాకు నమ్మకం ఉంది.' },
+      ],
+    },
+    {
+      title: 'Birthday Surprise',
+      situation: 'Celebrating a friend’s birthday',
+      roleA: 'Friends',
+      roleB: 'Birthday Boy',
+      lines: [
+        { speaker: 'A', en: 'Happy Birthday! We planned a small surprise cake cutting for you.', te: 'పుట్టినరోజు శుభాకాంక్షలు! నీ కోసం మేము ఒక చిన్న సర్‌ప్రైజ్ కేక్ కటింగ్ ప్లాన్ చేశాము.' },
+        { speaker: 'B', en: 'Oh wow! Thank you all for making my day so special!', te: 'ఓహ్ వావ్! నా పుట్టినరోజును ఇంత ప్రత్యేకంగా మార్చినందుకు మీ అందరికీ ధన్యవాదాలు!' },
+        { speaker: 'A', en: 'So, where is the birthday treat tonight?', te: 'అయితే, ఈరోజు రాత్రి బర్త్‌డే ట్రీట్ ఎక్కడ ఇస్తున్నావు?' },
+        { speaker: 'B', en: 'Let us all go for biryani at seven PM!', te: 'మనందరం రాత్రి ఏడు గంటలకు బిర్యానీకి వెళ్దాం!' },
+      ],
+    },
+    {
+      title: 'Talking About Hobbies & Saying Goodbye',
+      situation: 'Catching up over tea',
+      roleA: 'Teja',
+      roleB: 'Manoj',
+      lines: [
+        { speaker: 'A', en: 'What do you usually do in your free time these days?', te: 'ఈ రోజుల్లో ఖాళీ సమయంలో నువ్వు సాధారణంగా ఏమి చేస్తున్నావు?' },
+        { speaker: 'B', en: 'I have recently started learning guitar on weekends.', te: 'నేను ఇటీవల వారాంతాల్లో గిటార్ నేర్చుకోవడం ప్రారంభించాను.' },
+        { speaker: 'A', en: 'That sounds great! Alright, I have to leave now. See you tomorrow!', te: 'అది చాలా బాగుంది! సరే, నేను ఇప్పుడు వెళ్ళాలి. రేపు కలుద్దాం!' },
+        { speaker: 'B', en: 'Take care and message me when you reach home.', te: 'జాగ్రత్త, ఇంటికి చేరుకున్న తర్వాత నాకు మెసేజ్ చెయ్.' },
       ],
     },
   ],
@@ -233,6 +276,9 @@ export const FAMILY_CONVERSATIONS_CATEGORY = {
   dialogues: [
     {
       title: 'Asking Permission for a College Trip',
+      situation: 'Talking respectfully with your father',
+      roleA: 'Son',
+      roleB: 'Father',
       lines: [
         { speaker: 'A', en: 'Dad, is it okay if I join the college industrial tour next week?', te: 'నాన్నా, వచ్చే వారం కాలేజీ ఇండస్ట్రియల్ టూర్‌కు నేను వెళ్ళవచ్చా?' },
         { speaker: 'B', en: 'How many days is the trip, and which teachers are accompanying you?', te: 'ఆ టూర్ ఎన్ని రోజులు ఉంటుంది, ఏ ఉపాధ్యాయులు మీతో వస్తున్నారు?' },
@@ -241,11 +287,48 @@ export const FAMILY_CONVERSATIONS_CATEGORY = {
       ],
     },
     {
-      title: 'Helping at Home',
+      title: 'Helping Mother in the Kitchen',
+      situation: 'Evening dinner preparation',
+      roleA: 'Son',
+      roleB: 'Mother',
       lines: [
         { speaker: 'A', en: 'Mom, let me help you chop the vegetables for dinner.', te: 'అమ్మా, రాత్రి భోజనానికి కూరగాయలు తరగడంలో నేను నీకు సహాయం చేస్తాను.' },
         { speaker: 'B', en: 'Thank you, dear! Could you also buy some milk on your way back tomorrow?', te: 'ధన్యవాదాలు బాబు! రేపు తిరిగి వచ్చేటప్పుడు కొంచెం పాలు కూడా తెస్తావా?' },
         { speaker: 'A', en: 'Sure, Mom! I will bring them before seven PM.', te: 'తప్పకుండా అమ్మా! ఏడు గంటలలోపే తీసుకొస్తాను.' },
+      ],
+    },
+    {
+      title: 'Sibling Banter at Home',
+      situation: 'Brother and sister in the living room',
+      roleA: 'Brother',
+      roleB: 'Sister',
+      lines: [
+        { speaker: 'A', en: 'Hey, have you seen my phone charger?', te: 'హే, నా ఫోన్ ఛార్జర్ చూశావా?' },
+        { speaker: 'B', en: 'Yes, it is on the study table. Also, please iron my uniform if you are free.', te: 'అవును, స్టడీ టేబుల్ మీద ఉంది. అలాగే ఖాళీగా ఉంటే నా యూనిఫాం ఐరన్ చెయ్.' },
+        { speaker: 'A', en: 'Okay, I will! Even though we fight sometimes, I always have your back.', te: 'సరే చేస్తాను! మనం అప్పుడప్పుడు గొడవపడినా, నేను ఎప్పుడూ నీకు అండగా ఉంటాను.' },
+      ],
+    },
+    {
+      title: 'Hostel Phone Call to Parents',
+      situation: 'Sharing exam news with parents',
+      roleA: 'Student',
+      roleB: 'Mother',
+      lines: [
+        { speaker: 'A', en: 'Hello Mom! I reached the hostel safely an hour ago.', te: 'హలో అమ్మా! నేను ఒక గంట క్రితమే సురక్షితంగా హాస్టల్‌కు చేరుకున్నాను.' },
+        { speaker: 'B', en: 'That is good! Did you eat dinner on time?', te: 'మంచిది! సమయానికి భోజనం చేశావా?' },
+        { speaker: 'A', en: 'Yes, I already ate. Also, I got good marks in my internal exams today!', te: 'అవును, తిన్నాను. అలాగే ఈరోజు నా ఇంటర్నల్ పరీక్షల్లో మంచి మార్కులు వచ్చాయి!' },
+        { speaker: 'B', en: 'We are so proud of you! Take care of your health.', te: 'నీ గురించి మాకు చాలా గర్వంగా ఉంది! ఆరోగ్యం జాగ్రత్తగా చూసుకో.' },
+      ],
+    },
+    {
+      title: 'Planning a Family Festival',
+      situation: 'Sankranti preparation with family',
+      roleA: 'Daughter',
+      roleB: 'Grandpa',
+      lines: [
+        { speaker: 'A', en: 'Happy Sankranti, Grandpa! How is your knee pain today?', te: 'సంక్రాంతి శుభాకాంక్షలు తాతయ్య! ఈరోజు మీ మోకాలి నొప్పి ఎలా ఉంది?' },
+        { speaker: 'B', en: 'Much better today! All our relatives are coming over this weekend.', te: 'ఈరోజు చాలా బాగుంది! ఈ వారాంతంలో మన బంధువులందరూ ఇంటికి వస్తున్నారు.' },
+        { speaker: 'A', en: 'Let us decorate the house with flowers and take a nice family photo together!', te: 'ఇంటిని పూలతో అలంకరించి అందరం కలిసి ఒక మంచి ఫ్యామిలీ ఫోటో దిగుదాం!' },
       ],
     },
   ],

@@ -118,6 +118,24 @@ export function ProgressProvider({ children }) {
     });
   };
 
+  const toggleGrammarTopicComplete = (topicId, topicTitle) => {
+    setProgress((prev) => {
+      const exists = prev.completedGrammarIds.includes(topicId);
+      const completedGrammarIds = exists
+        ? prev.completedGrammarIds.filter((id) => id !== topicId)
+        : [...prev.completedGrammarIds, topicId];
+
+      const recentActivity = exists
+        ? prev.recentActivity
+        : [
+            addActivity(`Completed grammar topic: "${topicTitle}"`, 'Grammar Academy'),
+            ...prev.recentActivity,
+          ].slice(0, 8);
+
+      return { ...prev, completedGrammarIds, recentActivity };
+    });
+  };
+
   const toggleChallenge = (challengeId, challengeTitle) => {
     setProgress((prev) => {
       const exists = prev.completedChallengeIds.includes(challengeId);
@@ -208,6 +226,7 @@ export function ProgressProvider({ children }) {
         toggleBookmark,
         logSpeakingPractice,
         saveGrammarQuizResult,
+        toggleGrammarTopicComplete,
         saveCategoryQuizResult,
         toggleChallenge,
       }}

@@ -15,7 +15,9 @@ import {
   Star,
   TrendingUp,
   Users,
+  Volume2,
 } from 'lucide-react';
+import { useSpeech } from '../hooks/useSpeech';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
@@ -23,8 +25,8 @@ import heroStudentImg from '../assets/hero-student.jpg';
 
 const STATS = [
   { label: 'Active Learners', value: '12,500+', icon: Users },
-  { label: 'Speaking Lessons', value: '120+', icon: Mic },
-  { label: 'Grammar Topics', value: '30+', icon: BookOpen },
+  { label: 'Speaking Sentences', value: '500+', icon: Mic },
+  { label: 'Real Conversations', value: '50+', icon: MessageCircle },
   { label: 'Learner Satisfaction', value: '98%', icon: Star },
 ];
 
@@ -157,6 +159,7 @@ export default function HomePage() {
   const [openFaq, setOpenFaq] = useState(0);
   const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
   const [contactSent, setContactSent] = useState(false);
+  const { ttsSupported, speak } = useSpeech();
 
   const filteredCourses =
     courseFilter === 'All'
@@ -182,10 +185,15 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-6">
-              <Badge color="purple" className="px-3 py-1 text-xs">
-                <Sparkles className="w-3.5 h-3.5" />
-                Learn English. Speak Confidently. Build Your Future.
-              </Badge>
+              <div className="space-y-2">
+                <Badge color="purple" className="px-3.5 py-1.5 text-xs tracking-wide uppercase">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  SpeakUp Academy • Student Learning Platform
+                </Badge>
+                <p className="text-xs font-semibold text-blue-600 dark:text-cyan-400">
+                  Learn English. Speak Confidently. Build Your Future.
+                </p>
+              </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-navy-900 dark:text-white leading-[1.12]">
                 Speak English with{' '}
@@ -198,7 +206,7 @@ export default function HomePage() {
                 Improve your English communication skills through daily lessons, speaking practice, vocabulary, grammar and interactive challenges.
               </p>
 
-              <div className="flex flex-wrap gap-4 pt-2">
+              <div className="flex flex-wrap gap-4 pt-1">
                 <Link to="/register">
                   <Button size="lg">
                     Start Learning
@@ -212,7 +220,34 @@ export default function HomePage() {
                 </a>
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 pt-3 text-sm text-slate-600 dark:text-slate-400">
+              {/* Quick Interactive Audio Preview */}
+              <div className="p-4 rounded-2xl border border-blue-200/70 dark:border-slate-700/80 bg-white/80 dark:bg-navy-900/75 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 max-w-xl shadow-sm">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-300">
+                    Try Listening Now
+                  </p>
+                  <p className="text-sm font-bold text-navy-900 dark:text-white">
+                    “Good morning! I am ready to speak confidently.”
+                  </p>
+                  <p className="text-xs text-blue-700 dark:text-cyan-300">
+                    శుభోదయం! నేను ఆత్మవిశ్వాసంతో ఇంగ్లీష్ మాట్లాడటానికి సిద్ధంగా ఉన్నాను.
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!ttsSupported}
+                  onClick={() =>
+                    speak('Good morning! I am ready to speak confidently.', 'hero-sample')
+                  }
+                  className="shrink-0"
+                >
+                  <Volume2 className="w-4 h-4 text-blue-600" />
+                  Listen
+                </Button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-6 pt-1 text-sm text-slate-600 dark:text-slate-400">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                   Telugu Explanations
@@ -223,19 +258,19 @@ export default function HomePage() {
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  Interactive Quizzes
+                  All Tenses &amp; Quizzes
                 </span>
               </div>
             </div>
 
             {/* Hero Illustration */}
             <div className="relative">
-              <div className="relative rounded-3xl border border-white/60 dark:border-slate-700/70 bg-white/70 dark:bg-navy-900/70 backdrop-blur-xl p-3 sm:p-4 shadow-2xl shadow-blue-900/20">
-                <div className="relative overflow-hidden rounded-2xl">
+              <div className="rounded-3xl p-[2px] bg-gradient-to-br from-blue-500/50 via-purple-500/50 to-cyan-400/50 shadow-2xl shadow-blue-900/25">
+                <div className="rounded-[22px] bg-white/80 dark:bg-navy-900/90 backdrop-blur-xl p-2.5 sm:p-3">
                   <img
                     src={heroStudentImg}
                     alt="Confident Indian student practicing spoken English at SpeakUp Academy"
-                    className="w-full h-[320px] sm:h-[380px] object-cover object-center rounded-2xl"
+                    className="w-full h-[330px] sm:h-[400px] object-cover object-center rounded-2xl"
                   />
                 </div>
               </div>

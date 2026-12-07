@@ -95,6 +95,9 @@ export const INTERVIEW_CONVERSATIONS_CATEGORY = {
   dialogues: [
     {
       title: 'HR Opening: Tell Me About Yourself',
+      situation: 'Fresher job interview opening',
+      roleA: 'Interviewer',
+      roleB: 'Candidate',
       lines: [
         { speaker: 'A', en: 'Good morning! Please have a seat and tell me a little about yourself.', te: 'శుభోదయం! దయచేసి కూర్చోండి, మీ గురించి కొంచెం చెప్పండి.' },
         { speaker: 'B', en: 'Good morning, madam. Thank you for this opportunity. My name is Sai Teja, and I am a fresh Computer Science graduate from Vijayawada.', te: 'శుభోదయం మేడమ్. ఈ అవకాశం ఇచ్చినందుకు ధన్యవాదాలు. నా పేరు సాయి తేజ, నేను విజయవాడ నుండి కంప్యూటర్ సైన్స్ గ్రాడ్యుయేట్‌ని.' },
@@ -104,11 +107,50 @@ export const INTERVIEW_CONVERSATIONS_CATEGORY = {
     },
     {
       title: 'Closing Questions & Thank You',
+      situation: 'Wrapping up the interview confidently',
+      roleA: 'Interviewer',
+      roleB: 'Candidate',
       lines: [
         { speaker: 'A', en: 'Do you have any questions for us before we finish?', te: 'ముగించే ముందు మీరు మమ్మల్ని ఏవైనా ప్రశ్నలు అడగాలనుకుంటున్నారా?' },
         { speaker: 'B', en: 'Yes, what skills or tools should I focus on before joining?', te: 'అవును, చేరడానికి ముందు నేను ఏ నైపుణ్యాలు లేదా టూల్స్‌పై దృష్టి పెట్టాలి?' },
         { speaker: 'A', en: 'Just keep practicing React and clear communication. We will get back to you soon.', te: 'React మరియు స్పష్టమైన కమ్యూనికేషన్ సాధన చేస్తూ ఉండండి. మేము త్వరలోనే మీకు తెలియజేస్తాము.' },
         { speaker: 'B', en: 'Thank you very much for your time today. I look forward to hearing from you.', te: 'ఈరోజు మీ సమయాన్ని ఇచ్చినందుకు చాలా ధన్యవాదాలు. మీ నుండి సమాచారం కోసం ఎదురుచూస్తున్నాను.' },
+      ],
+    },
+    {
+      title: 'Strengths, Weaknesses & Hiring Pitch',
+      situation: 'HR round personality questions',
+      roleA: 'HR Manager',
+      roleB: 'Candidate',
+      lines: [
+        { speaker: 'A', en: 'What is your biggest strength, and one area you are improving?', te: 'మీ అతిపెద్ద బలం ఏమిటి, మరియు మీరు మెరుగుపరుచుకుంటున్న ఒక అంశం ఏమిటి?' },
+        { speaker: 'B', en: 'My biggest strength is consistency and staying calm under pressure. Earlier I used to hesitate while speaking, so I now practice English daily.', te: 'స్థిరత్వం మరియు ఒత్తిడిలోనూ ప్రశాంతంగా ఉండటం నా బలం. గతంలో మాట్లాడేటప్పుడు సంకోచించేవాడిని, అందుకే ఇప్పుడు ప్రతిరోజూ ఇంగ్లీష్ సాధన చేస్తున్నాను.' },
+        { speaker: 'A', en: 'Why should we hire you over other freshers?', te: 'ఇతర ఫ్రెషర్ల కంటే మిమ్మల్ని మేము ఎందుకు తీసుకోవాలి?' },
+        { speaker: 'B', en: 'I bring strong fundamentals, a positive attitude, and take full ownership of my tasks.', te: 'నేను బలమైన ప్రాథమిక జ్ఞానం, సానుకూల దృక్పథం తీసుకువస్తాను మరియు నా పనులకు పూర్తి బాధ్యత వహిస్తాను.' },
+      ],
+    },
+    {
+      title: 'Technical Project Deep-Dive',
+      situation: 'Explaining challenges & optimization',
+      roleA: 'Tech Lead',
+      roleB: 'Candidate',
+      lines: [
+        { speaker: 'A', en: 'What was the main challenge you faced in your project?', te: 'మీ ప్రాజెక్ట్‌లో మీరు ఎదుర్కొన్న ప్రధాన సవాలు ఏమిటి?' },
+        { speaker: 'B', en: 'The main challenge was browser compatibility for voice features, which we solved through clean fallbacks.', te: 'వాయిస్ ఫీచర్లకు బ్రౌజర్ అనుకూలత ప్రధాన సవాలు, దాన్ని మేము ఫాల్‌బ్యాక్‌ల ద్వారా పరిష్కరించాము.' },
+        { speaker: 'A', en: 'Nice! How would you optimize performance as the app grows?', te: 'బాగుంది! యాప్ పెరిగేకొద్దీ పనితీరును ఎలా మెరుగుపరుస్తారు?' },
+        { speaker: 'B', en: 'We can use lazy loading and memoization to keep the UI fast.', te: 'UI వేగంగా ఉండటానికి మనం లేజీ లోడింగ్ మరియు మెమోయిజేషన్ ఉపయోగించవచ్చు.' },
+      ],
+    },
+    {
+      title: 'Relocation & Salary Discussion',
+      situation: 'Final HR negotiation',
+      roleA: 'HR',
+      roleB: 'Candidate',
+      lines: [
+        { speaker: 'A', en: 'Are you comfortable relocating to Hyderabad or Bengaluru?', te: 'మీరు హైదరాబాద్ లేదా బెంగళూరుకు మారడానికి సిద్ధంగా ఉన్నారా?' },
+        { speaker: 'B', en: 'Yes, I am comfortable relocating anywhere based on project needs.', te: 'అవును, ప్రాజెక్ట్ అవసరాలను బట్టి ఎక్కడికైనా మారడానికి నేను సిద్ధంగా ఉన్నాను.' },
+        { speaker: 'A', en: 'And what are your salary expectations?', te: 'మరియు మీ జీతం అంచనాలు ఏమిటి?' },
+        { speaker: 'B', en: 'As a fresher, my main priority is learning, and I am open to a package that aligns with your company standards.', te: 'ఫ్రెషర్‌గా నేర్చుకోవడమే నా ప్రధాన ప్రాధాన్యత, మీ కంపెనీ ప్రమాణాలకు అనుగుణంగా ఉండే ప్యాకేజీకి నేను సిద్ధంగా ఉన్నాను.' },
       ],
     },
   ],
@@ -238,18 +280,62 @@ export const PROFESSIONAL_COMMUNICATION_CATEGORY = {
   dialogues: [
     {
       title: 'Client Scope Alignment Call',
+      situation: 'Aligning on milestones with a client',
+      roleA: 'Project Manager',
+      roleB: 'Client',
       lines: [
         { speaker: 'A', en: 'Good morning, Mr. Sharma. Thank you for taking the time out of your busy schedule.', te: 'శుభోదయం శర్మ గారు. మీ బిజీ షెడ్యూల్‌లో సమయం కేటాయించినందుకు ధన్యవాదాలు.' },
         { speaker: 'B', en: 'Thank you! Let us begin by reviewing today’s agenda and delivery timeline.', te: 'ధన్యవాదాలు! ఈరోజు ఎజెండా మరియు డెలివరీ టైమ్‌లైన్‌ను సమీక్షించడంతో ప్రారంభిద్దాం.' },
         { speaker: 'A', en: 'Sure. To ensure complete alignment, we will deliver the first milestone by next Wednesday.', te: 'తప్పకుండా. పూర్తి ఏకాభిప్రాయం కోసం, మేము వచ్చే బుధవారం నాటికి మొదటి మైలురాయిని అందజేస్తాము.' },
+        { speaker: 'B', en: 'Sounds great. Please circulate the minutes of the meeting after this call.', te: 'చాలా బాగుంది. ఈ కాల్ తర్వాత దయచేసి మీటింగ్ సారాంశాన్ని అందరికీ పంపండి.' },
       ],
     },
     {
       title: 'Handling a Difficult Conversation',
+      situation: 'De-escalating a project delay calmly',
+      roleA: 'Team Lead',
+      roleB: 'Stakeholder',
       lines: [
         { speaker: 'A', en: 'I understand your concern about the delay; let us look at the facts calmly.', te: 'ఆలస్యం గురించి మీ ఆందోళన నాకు అర్థమైంది; వాస్తవాలను ప్రశాంతంగా పరిశీలిద్దాం.' },
         { speaker: 'B', en: 'I appreciate that. How can we prevent this from happening again?', te: 'నేను దాన్ని అభినందిస్తున్నాను. ఇది మళ్ళీ జరగకుండా ఎలా నివారించగలం?' },
-        { speaker: 'A', en: 'We have already put automated checks in place, and our shared goal is on-time delivery.', te: 'మేము ఇప్పటికే ఆటోమేటెడ్ చెక్‌లను ఏర్పాటు చేశాము, సమయానికి డెలివరీ చేయడమే మన ఉమ్మడి లక్ష్యం.' },
+        { speaker: 'A', en: 'I take full responsibility and have already put automated checks in place.', te: 'నేను పూర్తి బాధ్యత వహిస్తున్నాను మరియు ఇప్పటికే ఆటోమేటెడ్ చెక్‌లను ఏర్పాటు చేశాము.' },
+        { speaker: 'B', en: 'Thank you for taking ownership. Let us move forward constructively.', te: 'బాధ్యత తీసుకున్నందుకు ధన్యవాదాలు. నిర్మాణాత్మకంగా ముందుకు వెళ్దాం.' },
+      ],
+    },
+    {
+      title: 'Giving Constructive Suggestions',
+      situation: 'Proposing process automation in a meeting',
+      roleA: 'Analyst',
+      roleB: 'Director',
+      lines: [
+        { speaker: 'A', en: 'May I suggest a simpler way to organize this weekly report?', te: 'ఈ వారపు రిపోర్ట్‌ను అమర్చడానికి ఒక సరళమైన మార్గాన్ని సూచించవచ్చా?' },
+        { speaker: 'B', en: 'Yes, please share your idea!', te: 'అవును, దయచేసి మీ ఆలోచనను పంచుకోండి!' },
+        { speaker: 'A', en: 'Have we considered automating the data pull? That saves ten hours every week.', te: 'డేటా సేకరణను ఆటోమేట్ చేయడం గురించి మనం ఆలోచించామా? అది ప్రతి వారం పది గంటల సమయాన్ని ఆదా చేస్తుంది.' },
+        { speaker: 'B', en: 'That is a practical suggestion; let us run a quick pilot test this week.', te: 'అది చాలా ఆచరణాత్మకమైన సూచన; ఈ వారం ఒక చిన్న పైలట్ టెస్ట్ చేద్దాం.' },
+      ],
+    },
+    {
+      title: 'Leadership & Empowering Teammates',
+      situation: 'Delegating ownership with support',
+      roleA: 'Manager',
+      roleB: 'Team Member',
+      lines: [
+        { speaker: 'A', en: 'Great job on finishing the release ahead of schedule!', te: 'సమయానికి ముందే రిలీజ్ పూర్తి చేసినందుకు అభినందనలు!' },
+        { speaker: 'B', en: 'Thank you! The whole team collaborated closely on it.', te: 'ధన్యవాదాలు! టీమ్ అంతా సన్నిహితంగా కలిసి పనిచేశారు.' },
+        { speaker: 'A', en: 'I trust your judgment; feel free to take the lead on next month’s rollout.', te: 'మీ నిర్ణయంపై నాకు నమ్మకం ఉంది; వచ్చే నెల విడుదలకు నాయకత్వం వహించండి.' },
+        { speaker: 'B', en: 'I appreciate the trust! Let me know if there are any specific priorities.', te: 'మీ నమ్మకానికి ధన్యవాదాలు! ఏవైనా ప్రత్యేక ప్రాధాన్యతలు ఉంటే తెలియజేయండి.' },
+      ],
+    },
+    {
+      title: 'Executive Presentation Q&A',
+      situation: 'Presenting business growth metrics',
+      roleA: 'Presenter',
+      roleB: 'Executive',
+      lines: [
+        { speaker: 'A', en: 'Today, I will walk you through our three-step solution.', te: 'ఈరోజు, మా మూడు-దశల పరిష్కారాన్ని మీకు వివరిస్తాను.' },
+        { speaker: 'A', en: 'This chart highlights a twenty-five percent drop in response time.', te: 'ప్రతిస్పందన సమయంలో ఇరవై ఐదు శాతం తగ్గుదల ఉన్నట్లు ఈ చార్ట్ చూపిస్తుంది.' },
+        { speaker: 'B', en: 'Impressive! What are the pros and cons of scaling this to all regions?', te: 'అద్భుతం! దీనిని అన్ని ప్రాంతాలకు విస్తరించడంలో లాభనష్టాలు ఏమిటి?' },
+        { speaker: 'A', en: 'Great question! Instead of a temporary patch, we built a scalable fix, so regional rollout is smooth.', te: 'మంచి ప్రశ్న! తాత్కాలిక పరిష్కారం కాకుండా, దీర్ఘకాలిక పరిష్కారాన్ని నిర్మించాము కాబట్టి విస్తరణ సులభం.' },
       ],
     },
   ],

@@ -71,6 +71,10 @@ export default function SpokenEnglishPage() {
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
 
+  // Fill-in-the-blank mode for conversations
+  const [fillModeDlg, setFillModeDlg] = useState({});
+  const [fillInputs, setFillInputs] = useState({});
+
   const {
     progress,
     toggleSentenceComplete,
@@ -527,63 +531,145 @@ export default function SpokenEnglishPage() {
       {/* CONVERSATION MODE TAB */}
       {viewMode === 'library' && categoryTab === 'dialogue' && (
         <div className="grid lg:grid-cols-2 gap-6">
-          {activeCategory.dialogues.map((dlg, dIdx) => (
-            <Card key={dlg.title} className="p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-                <h3 className="text-lg font-bold text-navy-900 dark:text-white flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-purple-600" />
-                  {dlg.title}
-                </h3>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={!ttsSupported}
-                  onClick={() =>
-                    speak(
-                      dlg.lines.map((l) => l.en).join(' '),
-                      `${activeCategory.id}-dlg-${dIdx}`
-                    )
-                  }
-                >
-                  <Volume2 className="w-4 h-4" />
-                  Listen All
-                </Button>
-              </div>
+          {activeCategory.dialogues.map((dlg, dIdx) => {
+            const dlgKey = `${activeCategory.id}-${dIdx}`;
+            const isFillMode = Boolean(fillModeDlg[dlgKey]);
 
-              <div className="space-y-3">
-                {dlg.lines.map((line, i) => (
-                  <div
-                    key={i}
-                    className={`p-4 rounded-2xl border ${
-                      line.speaker === 'A'
-                        ? 'bg-blue-50/70 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900'
-                        : 'bg-purple-50/70 dark:bg-purple-950/30 border-purple-200 dark:border-purple-900'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                        Speaker {line.speaker}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={!ttsSupported}
-                        onClick={() => speak(line.en, `${activeCategory.id}-d-${dIdx}-${i}`)}
-                        className="text-xs font-semibold text-blue-600 dark:text-cyan-400 inline-flex items-center gap-1 hover:underline cursor-pointer"
-                      >
-                        <Volume2 className="w-3.5 h-3.5" /> Listen
-                      </button>
-                    </div>
-                    <p className="text-sm sm:text-base font-medium text-navy-900 dark:text-white">
-                      {line.en}
-                    </p>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-                      {line.te}
-                    </p>
+            return (
+              <Card key={dlg.title} className="p-6 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+                  <div>
+                    {dlg.situation && (
+                      <Badge color="cyan" className="mb-1.5">{dlg.situation}</Badge>
+                    )}
+                    <h3 className="text-lg font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                      <MessageSquare className="w-5 h-5 text-purple-600 shrink-0" />
+                      {dlg.title}
+                    </h3>
                   </div>
-                ))}
-              </div>
-            </Card>
-          ))}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant={isFillMode ? 'primary' : 'ghost'}
+                      onClick={() =>
+                        setFillModeDlg((prev) => ({ ...prev, [dlgKey]: !prev[dlgKey] }))
+                      }
+                    >
+                      {isFillMode ? 'Show Full Text' : 'Fill-in Practice'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!ttsSupported}
+                      onClick={() =>
+                        speak(
+                          dlg.lines.map((l) => l.en).join(' '),
+                          `${activeCategory.id}-dlg-${dIdx}`
+                        )
+                      }
+                    >
+                      <Volume2 className="w-4 h-4" />
+                      Listen All
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {dlg.lines.map((line, i) => {
+                    const roleName =
+                      line.speaker === 'A'
+                        ? dlg.roleA || 'Speaker A'
+                        : dlg.roleB || 'Speaker B';
+
+                    const words = line.en.split(' ');
+                    const targetIdx = Math.max(1, Math.floor(words.length / 2));
+                    const rawTarget = words[targetIdx] || '';
+                    const cleanTarget = rawTarget.replace(/[^a-zA-Z0-9']/g, '');
+                    const inputKey = `${dlgKey}-${i}`;
+                    const userVal = fillInputs[inputKey] || '';
+                    const isMatched =
+                      userVal.trim().toLowerCase() === cleanTarget.toLowerCase();
+
+                    return (
+                      <div
+                        key={i}
+                        className={`p-4 rounded-2xl border ${
+                          line.speaker === 'A'
+                            ? 'bg-blue-50/70 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900'
+                            : 'bg-purple-50/70 dark:bg-purple-950/30 border-purple-200 dark:border-purple-900'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                            {roleName}
+                          </span>
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              disabled={!ttsSupported}
+                              onClick={() => speak(line.en, `${activeCategory.id}-d-${dIdx}-${i}`)}
+                              className="text-xs font-semibold text-blue-600 dark:text-cyan-400 inline-flex items-center gap-1 hover:underline cursor-pointer"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" /> Listen
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openPractice({
+                                  id: `${dlgKey}-line-${i}`,
+                                  en: line.en,
+                                  te: line.te,
+                                  pronunciation: 'Listen & repeat naturally',
+                                  subtopic: dlg.title,
+                                })
+                              }
+                              className="text-xs font-semibold text-purple-600 dark:text-purple-300 inline-flex items-center gap-1 hover:underline cursor-pointer"
+                            >
+                              <Mic className="w-3.5 h-3.5" /> Practice
+                            </button>
+                          </div>
+                        </div>
+
+                        {isFillMode && cleanTarget ? (
+                          <div className="text-sm sm:text-base font-medium text-navy-900 dark:text-white leading-relaxed flex flex-wrap items-center gap-1.5">
+                            <span>{words.slice(0, targetIdx).join(' ')}</span>
+                            <input
+                              type="text"
+                              value={userVal}
+                              onChange={(e) =>
+                                setFillInputs((prev) => ({ ...prev, [inputKey]: e.target.value }))
+                              }
+                              placeholder="type word..."
+                              className={`w-28 px-2 py-0.5 rounded-lg border text-xs sm:text-sm font-semibold focus:outline-none ${
+                                !userVal
+                                  ? 'border-slate-300 dark:border-slate-600 bg-white dark:bg-navy-900'
+                                  : isMatched
+                                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+                                  : 'border-amber-400 bg-amber-50 dark:bg-amber-950/40'
+                              }`}
+                            />
+                            <span>{words.slice(targetIdx + 1).join(' ')}</span>
+                            {isMatched && (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-500 inline" />
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-sm sm:text-base font-medium text-navy-900 dark:text-white">
+                            {line.en}
+                          </p>
+                        )}
+
+                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                          {line.te}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
 

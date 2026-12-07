@@ -91,6 +91,9 @@ export const SHOPPING_CONVERSATIONS_CATEGORY = {
   dialogues: [
     {
       title: 'Buying Clothes at a Store',
+      situation: 'Checking size, trial room, and discounts',
+      roleA: 'Customer',
+      roleB: 'Salesperson',
       lines: [
         { speaker: 'A', en: 'Excuse me, do you have this kurta in medium size?', te: 'క్షమించండి, ఈ కుర్తాలో మీడియం సైజు ఉందా?' },
         { speaker: 'B', en: 'Yes, we do! The trial room is right at the end of this aisle.', te: 'అవును ఉంది! ట్రయల్ రూమ్ ఈ వరుస చివర్లో ఉంది.' },
@@ -100,10 +103,50 @@ export const SHOPPING_CONVERSATIONS_CATEGORY = {
     },
     {
       title: 'Returning a Defective Item',
+      situation: 'At the customer care counter',
+      roleA: 'Customer',
+      roleB: 'Support Staff',
       lines: [
         { speaker: 'A', en: 'Hi, I bought these headphones yesterday, but the left side is not working.', te: 'హాయ్, నేను నిన్న ఈ హెడ్‌ఫోన్స్ కొన్నాను, కానీ ఎడమ వైపు పనిచేయడం లేదు.' },
         { speaker: 'B', en: 'I am sorry for the inconvenience. Do you have the original bill?', te: 'అసౌకర్యానికి క్షమించండి. మీ దగ్గర ఒరిజినల్ బిల్లు ఉందా?' },
         { speaker: 'A', en: 'Yes, here is the bill and the box is intact.', te: 'అవును, ఇదిగో బిల్లు మరియు బాక్స్ కూడా అలాగే ఉంది.' },
+        { speaker: 'B', en: 'Great, we can exchange it immediately or process a full refund.', te: 'సరే, మేము దాన్ని వెంటనే మార్చి ఇస్తాము లేదా పూర్తి రీఫండ్ ప్రాసెస్ చేస్తాము.' },
+      ],
+    },
+    {
+      title: 'Bargaining at a Local Market',
+      situation: 'Negotiating a fair price politely',
+      roleA: 'Buyer',
+      roleB: 'Shopkeeper',
+      lines: [
+        { speaker: 'A', en: 'How much does this cotton shirt cost?', te: 'ఈ కాటన్ షర్ట్ ధర ఎంత?' },
+        { speaker: 'B', en: 'It is three hundred and fifty rupees, sir.', te: 'ఇది మూడు వందల యాభై రూపాయలు సార్.' },
+        { speaker: 'A', en: 'That is a bit expensive; if I buy two shirts, what is your best price?', te: 'అది కొంచెం ఖరీదుగా ఉంది; నేను రెండు షర్టులు కొంటే, మీ బెస్ట్ ప్రైస్ ఎంత?' },
+        { speaker: 'B', en: 'Okay, I am giving you a fair rate—let us settle at six hundred for both.', te: 'సరే, మీకు సరైన ధర వేస్తున్నాను—రెండింటికీ కలిపి ఆరు వందలకు తీసుకోండి.' },
+      ],
+    },
+    {
+      title: 'Buying Groceries & Paying via UPI',
+      situation: 'At a neighborhood supermarket',
+      roleA: 'Customer',
+      roleB: 'Cashier',
+      lines: [
+        { speaker: 'A', en: 'Please give me half a kilo of fresh tomatoes and pack the eggs separately.', te: 'దయచేసి అర కిలో తాజా టమోటాలు ఇవ్వండి మరియు గుడ్లను విడిగా ప్యాక్ చేయండి.' },
+        { speaker: 'B', en: 'Sure! Do you need a carry bag?', te: 'తప్పకుండా! మీకు క్యారీ బ్యాగ్ కావాలా?' },
+        { speaker: 'A', en: 'No, I brought my own cloth bag. Can I scan the QR code and pay via PhonePe?', te: 'వద్దు, నేను నా సొంత గుడ్డ సంచి తెచ్చుకున్నాను. నేను QR కోడ్ స్కాన్ చేసి PhonePe ద్వారా చెల్లించవచ్చా?' },
+        { speaker: 'B', en: 'Yes, please scan here. Here is your printed bill!', te: 'అవును, ఇక్కడ స్కాన్ చేయండి. ఇదిగో మీ ప్రింటెడ్ బిల్లు!' },
+      ],
+    },
+    {
+      title: 'Asking for Directions in a Mall',
+      situation: 'Finding sections inside a store',
+      roleA: 'Shopper',
+      roleB: 'Staff',
+      lines: [
+        { speaker: 'A', en: 'Excuse me, which aisle has cooking oil and rice?', te: 'క్షమించండి, వంట నూనె మరియు బియ్యం ఏ వరుసలో ఉంటాయి?' },
+        { speaker: 'B', en: 'They are in Aisle 4, right next to the dairy section.', te: 'అవి 4వ వరుసలో, డెయిరీ విభాగం పక్కనే ఉన్నాయి.' },
+        { speaker: 'A', en: 'And is the footwear section on the second floor?', te: 'మరియు ఫుట్‌వేర్ విభాగం రెండవ అంతస్తులో ఉందా?' },
+        { speaker: 'B', en: 'Yes, and there is an elevator right around the corner.', te: 'అవును, మూల తిరగగానే లిఫ్ట్ కూడా ఉంది.' },
       ],
     },
   ],
@@ -233,6 +276,9 @@ export const OFFICE_CONVERSATIONS_CATEGORY = {
   dialogues: [
     {
       title: 'Daily Stand-Up Update',
+      situation: 'Morning team status call',
+      roleA: 'Team Lead',
+      roleB: 'Developer',
       lines: [
         { speaker: 'A', en: 'Good morning! Could you share your quick update for today?', te: 'శుభోదయం! ఈరోజు మీ పని అప్‌డేట్‌ను క్లుప్తంగా చెప్పగలరా?' },
         { speaker: 'B', en: 'Sure! Yesterday I completed the login page, and today I am working on the dashboard charts.', te: 'తప్పకుండా! నిన్న నేను లాగిన్ పేజీని పూర్తి చేశాను, ఈరోజు డ్యాష్‌బోర్డ్ చార్ట్స్‌పై పనిచేస్తున్నాను.' },
@@ -242,10 +288,47 @@ export const OFFICE_CONVERSATIONS_CATEGORY = {
     },
     {
       title: 'Requesting Leave Professionally',
+      situation: 'Asking manager for casual leave',
+      roleA: 'Employee',
+      roleB: 'Manager',
       lines: [
         { speaker: 'A', en: 'Good morning, sir. I would like to apply for two days of casual leave next week.', te: 'శుభోదయం సార్. వచ్చే వారం నేను రెండు రోజులు క్యాజువల్ లీవ్ కోసం దరఖాస్తు చేయాలనుకుంటున్నాను.' },
         { speaker: 'B', en: 'Sure, please make sure your urgent tasks are covered.', te: 'సరే, మీ అత్యవసర పనులను ఎవరికైనా అప్పగించేలా చూసుకోండి.' },
         { speaker: 'A', en: 'Yes, I have already handed them over to Ravi, and I will remain reachable on phone.', te: 'అవును సార్, నేను ఇప్పటికే వాటిని రవికి అప్పగించాను, నేను ఫోన్‌లో అందుబాటులో ఉంటాను.' },
+      ],
+    },
+    {
+      title: 'First Day at Office',
+      situation: 'Onboarding with HR / Buddy',
+      roleA: 'New Joiner',
+      roleB: 'Teammate',
+      lines: [
+        { speaker: 'A', en: 'Good morning! Today is my first day in the team. Could you show me my workstation?', te: 'శుభోదయం! ఈ టీమ్‌లో ఈరోజు నా మొదటి రోజు. దయచేసి నా వర్క్‌స్టేషన్ చూపించగలరా?' },
+        { speaker: 'B', en: 'Welcome aboard! Your desk is right next to the window.', te: 'స్వాగతం! మీ డెస్క్ కిటికీ పక్కనే ఉంది.' },
+        { speaker: 'A', en: 'Thank you! I am excited to learn the workflow and contribute to the team.', te: 'ధన్యవాదాలు! వర్క్‌ఫ్లో నేర్చుకుని టీమ్‌కు నా సహకారం అందించడానికి ఉత్సాహంగా ఉన్నాను.' },
+      ],
+    },
+    {
+      title: 'Asking a Colleague for Help',
+      situation: 'Debugging an issue together',
+      roleA: 'Junior Dev',
+      roleB: 'Senior Dev',
+      lines: [
+        { speaker: 'A', en: 'I am stuck on this error; do you have five minutes?', te: 'నేను ఈ ఎర్రర్ దగ్గర ఆగిపోయాను; మీకు ఐదు నిమిషాలు సమయం ఉందా?' },
+        { speaker: 'B', en: 'Sure, let us sync up at your desk and look at the logs.', te: 'తప్పకుండా, మీ డెస్క్ దగ్గర కలిసి లాగ్స్ చూద్దాం.' },
+        { speaker: 'A', en: 'Thanks a lot for helping me debug that issue!', te: 'ఆ సమస్యను పరిష్కరించడంలో సహాయం చేసినందుకు చాలా ధన్యవాదాలు!' },
+      ],
+    },
+    {
+      title: 'Professional Phone Follow-Up',
+      situation: 'Calling a vendor or client',
+      roleA: 'Ananya',
+      roleB: 'Client',
+      lines: [
+        { speaker: 'A', en: 'Good morning, this is Ananya speaking from SpeakUp Tech.', te: 'శుభోదయం, నేను స్పీక్‌అప్ టెక్ నుండి అనన్య మాట్లాడుతున్నాను.' },
+        { speaker: 'B', en: 'Hello Ananya! How can I help you today?', te: 'హలో అనన్య! ఈరోజు నేను మీకు ఎలా సహాయం చేయగలను?' },
+        { speaker: 'A', en: 'I am calling to follow up on the email I sent yesterday regarding the invoice.', te: 'ఇన్‌వాయిస్ గురించి నిన్న నేను పంపిన ఇమెయిల్‌పై ఫాలో అప్ చేయడానికి కాల్ చేస్తున్నాను.' },
+        { speaker: 'B', en: 'Yes, I received it. I will send a confirmation email right after this call.', te: 'అవును, నాకు అందింది. ఈ కాల్ తర్వాత వెంటనే నిర్ధారణ ఇమెయిల్ పంపుతాను.' },
       ],
     },
   ],
