@@ -3,13 +3,16 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   BookOpen,
   CheckCircle2,
   Circle,
   Flame,
   Lightbulb,
+  MessageSquare,
   Mic,
   MicOff,
+  RotateCcw,
   Search,
   Sparkles,
   Volume2,
@@ -25,11 +28,35 @@ import GrammarQuiz from '../components/grammar/GrammarQuiz';
 import DailyGrammarPractice from '../components/grammar/DailyGrammarPractice';
 
 const LEVELS = ['All', 'Beginner', 'Intermediate', 'Advanced'];
+const STATUS_FILTERS = ['All', 'Completed', 'Pending', 'Bookmarked'];
+
+function normalizeWords(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9'\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function compareSpokenWords(targetText, spokenText) {
+  const targetTokens = String(targetText || '').trim().split(/\s+/).filter(Boolean);
+  const spokenSet = new Set(normalizeWords(spokenText));
+  const tokens = targetTokens.map((raw) => {
+    const clean = raw.toLowerCase().replace(/[^a-z0-9']/g, '');
+    return {
+      raw,
+      matched: clean ? spokenSet.has(clean) : true,
+    };
+  });
+  const missing = tokens.filter((t) => !t.matched).map((t) => t.raw);
+  return { tokens, missing };
+}
 
 export default function GrammarPage() {
   const [mode, setMode] = useState('lessons'); // 'lessons' | 'daily'
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [levelFilter, setLevelFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedId, setSelectedId] = useState(GRAMMAR_TOPICS[0].id);
 
@@ -37,11 +64,22 @@ export default function GrammarPage() {
   const [answers, setAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
 
+  // Interactive practice exercises state
+  const [practiceInputs, setPracticeInputs] = useState({});
+  const [practiceChecked, setPracticeChecked] = useState({});
+  const [practiceHints, setPracticeHints] = useState({});
+
   // Voice practice modal state
   const [practiceExample, setPracticeExample] = useState(null);
 
-  const { progress, saveGrammarQuizResult, toggleGrammarTopicComplete, logSpeakingPractice } =
-    useProgress();
+  const {
+    progress,
+    averageQuizScore,
+    saveGrammarQuizResult,
+    toggleGrammarTopicComplete,
+    toggleGrammarBookmark,
+    logSpeakingPractice,
+  } = useProgress();
   const {
     ttsSupported,
     sttSupported,
@@ -50,19 +88,33 @@ export default function GrammarPage() {
     speechError,
     setTranscript,
     speak,
+    speakTelugu,
+    speakBilingual,
     startListening,
     stopListening,
   } = useSpeech();
 
   const completedCount = progress.completedGrammarIds.length;
   const totalCount = GRAMMAR_TOPICS.length;
+  const remainingCount = Math.max(0, totalCount - completedCount);
   const progressPercent = Math.round((completedCount / totalCount) * 100);
+  const bookmarkedIds = progress.bookmarkedGrammarIds || [];
+  const recentGrammar = (progress.recentActivity || [])
+    .filter((item) => item.type === 'grammar')
+    .slice(0, 3);
 
   const filteredTopics = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return GRAMMAR_TOPICS.filter((t) => {
       const matchCat = categoryFilter === 'All' || t.category === categoryFilter;
       const matchLvl = levelFilter === 'All' || t.level === levelFilter;
+      const isDone = progress.completedGrammarIds.includes(t.id);
+      const isSaved = bookmarkedIds.includes(t.id);
+      const matchStatus =
+        statusFilter === 'All' ||
+        (statusFilter === 'Completed' && isDone) ||
+        (statusFilter === 'Pending' && !isDone) ||
+        (statusFilter === 'Bookmarked' && isSaved);
       const matchSearch =
         !q ||
         t.title.toLowerCase().includes(q) ||
@@ -72,9 +124,16 @@ export default function GrammarPage() {
         t.examples.some(
           (e) => e.en.toLowerCase().includes(q) || e.te.toLowerCase().includes(q)
         );
-      return matchCat && matchLvl && matchSearch;
+      return matchCat && matchLvl && matchStatus && matchSearch;
     });
-  }, [categoryFilter, levelFilter, searchQuery]);
+  }, [
+    categoryFilter,
+    levelFilter,
+    statusFilter,
+    searchQuery,
+    progress.completedGrammarIds,
+    bookmarkedIds,
+  ]);
 
   const topic =
     filteredTopics.find((t) => t.id === selectedId) ||
@@ -93,6 +152,9 @@ export default function GrammarPage() {
     setSelectedId(id);
     setAnswers({});
     setSubmitted(false);
+    setPracticeInputs({});
+    setPracticeChecked({});
+    setPracticeHints({});
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -147,20 +209,62 @@ export default function GrammarPage() {
         </div>
       </div>
 
-      {/* Overall Grammar Progress Bar */}
-      <Card className="p-4 sm:p-5 bg-gradient-to-r from-navy-900 via-blue-900 to-purple-900 text-white border-0">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-blue-100 mb-2">
-          <span>
-            Your Grammar Mastery: <strong>{completedCount} of {totalCount}</strong> lessons completed
-          </span>
-          <span>{progressPercent}% Complete</span>
+      {/* Overall Grammar Progress Bar & Student Stats */}
+      <Card className="p-4 sm:p-5 bg-gradient-to-r from-navy-900 via-blue-900 to-purple-900 text-white border-0 space-y-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p className="text-[11px] text-blue-200 font-medium">Total Lessons</p>
+            <p className="text-xl font-bold">{totalCount}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p className="text-[11px] text-emerald-200 font-medium">Completed</p>
+            <p className="text-xl font-bold">{completedCount}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p className="text-[11px] text-cyan-200 font-medium">Remaining</p>
+            <p className="text-xl font-bold">{remainingCount}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/10">
+            <p className="text-[11px] text-purple-200 font-medium">Avg Quiz Score</p>
+            <p className="text-xl font-bold">{averageQuizScore}%</p>
+          </div>
+          <div className="p-3 rounded-xl bg-white/10 border border-white/10 col-span-2 sm:col-span-1">
+            <p className="text-[11px] text-orange-200 font-medium">Daily Streak</p>
+            <p className="text-xl font-bold flex items-center gap-1">
+              <Flame className="w-4 h-4 text-orange-400" />
+              {progress.streakDays} {progress.streakDays === 1 ? 'Day' : 'Days'}
+            </p>
+          </div>
         </div>
-        <div className="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 transition-all duration-500"
-            style={{ width: `${progressPercent}%` }}
-          />
+
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-blue-100 mb-2">
+            <span>
+              Your Grammar Mastery: <strong>{completedCount} of {totalCount}</strong> lessons completed
+            </span>
+            <span>{progressPercent}% Complete</span>
+          </div>
+          <div className="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 transition-all duration-500"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
         </div>
+
+        {recentGrammar.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-blue-100">
+            <span className="font-semibold text-cyan-200">Recently Studied:</span>
+            {recentGrammar.map((item, idx) => (
+              <span
+                key={`${item.title}-${idx}`}
+                className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px]"
+              >
+                {item.title}
+              </span>
+            ))}
+          </div>
+        )}
       </Card>
 
       {mode === 'daily' ? (
@@ -201,6 +305,19 @@ export default function GrammarPage() {
                   ))}
                 </select>
 
+                <select
+                  aria-label="Filter by completion or bookmark status"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-navy-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {STATUS_FILTERS.map((st) => (
+                    <option key={st} value={st}>
+                      Status: {st}
+                    </option>
+                  ))}
+                </select>
+
                 <div className="relative w-full sm:w-64">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                   <input
@@ -224,34 +341,52 @@ export default function GrammarPage() {
                 {filteredTopics.map((t) => {
                   const active = t.id === topic.id;
                   const done = progress.completedGrammarIds.includes(t.id);
+                  const saved = bookmarkedIds.includes(t.id);
                   return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => handleSelectTopic(t.id)}
-                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                        active
-                          ? 'border-blue-600 bg-gradient-to-br from-blue-600 to-purple-600 text-white shadow-md'
-                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 hover:border-blue-400'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1 mb-1">
-                        <BookOpen className={`w-3.5 h-3.5 ${active ? 'text-cyan-200' : 'text-blue-600'}`} />
-                        {done && (
-                          <CheckCircle2
-                            className={`w-3.5 h-3.5 ${active ? 'text-emerald-200' : 'text-emerald-500'}`}
-                          />
-                        )}
-                      </div>
-                      <p className="font-bold text-xs leading-snug line-clamp-2">{t.title}</p>
-                      <p
-                        className={`text-[10px] mt-0.5 ${
-                          active ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'
+                    <div key={t.id} className="relative group">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTopic(t.id)}
+                        className={`w-full h-full p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                          active
+                            ? 'border-blue-600 bg-gradient-to-br from-blue-600 to-purple-600 text-white shadow-md'
+                            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 hover:border-blue-400'
                         }`}
                       >
-                        {t.level}
-                      </p>
-                    </button>
+                        <div className="flex items-center justify-between gap-1 mb-1 pr-5">
+                          <BookOpen className={`w-3.5 h-3.5 ${active ? 'text-cyan-200' : 'text-blue-600'}`} />
+                          {done && (
+                            <CheckCircle2
+                              className={`w-3.5 h-3.5 ${active ? 'text-emerald-200' : 'text-emerald-500'}`}
+                            />
+                          )}
+                        </div>
+                        <p className="font-bold text-xs leading-snug line-clamp-2">{t.title}</p>
+                        <p
+                          className={`text-[10px] mt-0.5 ${
+                            active ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          {t.level}
+                        </p>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={saved ? `Remove ${t.title} bookmark` : `Bookmark ${t.title}`}
+                        onClick={() => toggleGrammarBookmark(t.id)}
+                        className={`absolute top-2.5 right-2.5 p-1 rounded-lg transition-colors cursor-pointer ${
+                          saved
+                            ? active
+                              ? 'text-amber-300'
+                              : 'text-amber-500'
+                            : active
+                              ? 'text-white/60 hover:text-white'
+                              : 'text-slate-300 dark:text-slate-600 hover:text-amber-500'
+                        }`}
+                      >
+                        <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -279,6 +414,18 @@ export default function GrammarPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  variant={bookmarkedIds.includes(topic.id) ? 'primary' : 'outline'}
+                  onClick={() => toggleGrammarBookmark(topic.id)}
+                >
+                  <Bookmark
+                    className={`w-4 h-4 ${
+                      bookmarkedIds.includes(topic.id) ? 'fill-current text-amber-300' : 'text-amber-500'
+                    }`}
+                  />
+                  {bookmarkedIds.includes(topic.id) ? 'Bookmarked' : 'Bookmark'}
+                </Button>
                 <Button
                   size="sm"
                   variant={isCompleted ? 'outline' : 'primary'}
@@ -393,9 +540,20 @@ export default function GrammarPage() {
               </div>
 
               <div className="p-5 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 space-y-2">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
-                  తెలుగు వివరణ (Telugu Explanation)
-                </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                    తెలుగు వివరణ (Telugu Explanation)
+                  </h3>
+                  {ttsSupported && (
+                    <button
+                      type="button"
+                      onClick={() => speakTelugu(topic.teluguExplanation, `${topic.id}-te-exp`)}
+                      className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-200 hover:bg-purple-200 inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" /> తెలుగు వినండి
+                    </button>
+                  )}
+                </div>
                 <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                   {topic.teluguExplanation}
                 </p>
@@ -446,15 +604,40 @@ export default function GrammarPage() {
                       <p className="text-xs text-blue-700 dark:text-cyan-300 mt-1">{ex.te}</p>
                     </div>
 
-                    <div className="flex items-center gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
                       {ttsSupported && (
-                        <button
-                          type="button"
-                          onClick={() => speak(ex.en, `${topic.id}-ex-${i}`)}
-                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-300 hover:bg-blue-100 inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <Volume2 className="w-3.5 h-3.5" /> Listen
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => speak(ex.en, `${topic.id}-ex-${i}`)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-300 hover:bg-blue-100 inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" /> Listen EN
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => speak(ex.en, `${topic.id}-ex-${i}-slow`, { rate: 0.65 })}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-100 inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" /> Slow
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => speakTelugu(ex.te, `${topic.id}-ex-${i}-te`)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-100 inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" /> తెలుగు
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              speakBilingual(ex.en, ex.te, `${topic.id}-ex-${i}-bi`)
+                            }
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-navy-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            EN + TE
+                          </button>
+                        </>
                       )}
                       <button
                         type="button"
@@ -468,6 +651,132 @@ export default function GrammarPage() {
                 ))}
               </div>
             </div>
+
+            {/* Daily Conversation Example (when available) */}
+            {topic.conversation && (
+              <div className="space-y-3">
+                <h3 className="text-lg font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                  <MessageSquare className="w-5 h-5 text-cyan-500" />
+                  Daily Conversation: {topic.conversation.title}
+                </h3>
+                <div className="space-y-2.5">
+                  {topic.conversation.lines.map((line, idx) => (
+                    <div
+                      key={idx}
+                      className="p-3.5 rounded-2xl bg-slate-50 dark:bg-navy-800/70 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-wide text-purple-600 dark:text-purple-300">
+                          {line.speaker}
+                        </span>
+                        <p className="text-sm font-semibold text-navy-900 dark:text-white">
+                          {line.en}
+                        </p>
+                        <p className="text-xs text-blue-700 dark:text-cyan-300 mt-0.5">{line.te}</p>
+                      </div>
+                      {ttsSupported && (
+                        <div className="flex flex-wrap gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => speak(line.en, `${topic.id}-conv-${idx}`)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-300 hover:bg-blue-100 inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" /> EN
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => speakTelugu(line.te, `${topic.id}-conv-${idx}-te`)}
+                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-100 inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Volume2 className="w-3.5 h-3.5" /> తెలుగు
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Interactive Practice Exercises (when available) */}
+            {topic.practiceExercises?.length > 0 && (
+              <div className="space-y-3">
+                <h3 className="text-lg font-bold text-navy-900 dark:text-white flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-blue-500" />
+                  Practice Exercises (Fill in &amp; Check)
+                </h3>
+                <div className="grid md:grid-cols-2 gap-3">
+                  {topic.practiceExercises.map((exItem, idx) => {
+                    const userVal = practiceInputs[idx] || '';
+                    const isChecked = Boolean(practiceChecked[idx]);
+                    const isCorrect =
+                      isChecked &&
+                      userVal.trim().toLowerCase() === exItem.answer.trim().toLowerCase();
+                    const showHint = Boolean(practiceHints[idx]);
+                    return (
+                      <div
+                        key={idx}
+                        className="p-4 rounded-2xl bg-slate-50 dark:bg-navy-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5"
+                      >
+                        <p className="text-sm font-semibold text-navy-900 dark:text-white">
+                          {idx + 1}. {exItem.prompt}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <input
+                            type="text"
+                            value={userVal}
+                            onChange={(e) => {
+                              setPracticeInputs((prev) => ({ ...prev, [idx]: e.target.value }));
+                              if (isChecked) {
+                                setPracticeChecked((prev) => ({ ...prev, [idx]: false }));
+                              }
+                            }}
+                            placeholder="Type your answer..."
+                            className="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-navy-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            onClick={() =>
+                              setPracticeChecked((prev) => ({ ...prev, [idx]: true }))
+                            }
+                          >
+                            Check
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              setPracticeHints((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                            }
+                          >
+                            {showHint ? 'Hide Hint' : 'Hint'}
+                          </Button>
+                        </div>
+                        {showHint && exItem.hint && (
+                          <p className="text-xs text-amber-700 dark:text-amber-300">
+                            Hint: {exItem.hint}
+                          </p>
+                        )}
+                        {isChecked && (
+                          <p
+                            className={`text-xs font-semibold ${
+                              isCorrect
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-rose-600 dark:text-rose-400'
+                            }`}
+                          >
+                            {isCorrect
+                              ? `Correct! Answer: ${exItem.answer}`
+                              : `Expected answer: ${exItem.answer}`}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Common Mistakes */}
             <div className="space-y-3">
@@ -564,46 +873,109 @@ export default function GrammarPage() {
               </p>
             )}
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2.5">
               <Button
                 variant="outline"
                 disabled={!ttsSupported}
                 onClick={() => speak(practiceExample.en, 'grammar-practice-tts')}
               >
-                <Volume2 className="w-4 h-4" />
-                Hear Example
+                <Volume2 className="w-4 h-4 text-blue-600" />
+                Hear English
+              </Button>
+              <Button
+                variant="outline"
+                disabled={!ttsSupported}
+                onClick={() => speak(practiceExample.en, 'grammar-practice-slow', { rate: 0.65 })}
+              >
+                <Volume2 className="w-4 h-4 text-cyan-500" />
+                Slow (0.65x)
+              </Button>
+              <Button
+                variant="outline"
+                disabled={!ttsSupported}
+                onClick={() => speakTelugu(practiceExample.te, 'grammar-practice-te')}
+              >
+                <Volume2 className="w-4 h-4 text-emerald-500" />
+                Hear తెలుగు
               </Button>
 
-              {sttSupported && (
-                <Button
-                  variant={isListening ? 'accent' : 'primary'}
-                  onClick={() => (isListening ? stopListening() : startListening())}
-                >
-                  {isListening ? (
-                    <>
-                      <MicOff className="w-4 h-4" />
-                      Stop Mic
-                    </>
-                  ) : (
-                    <>
-                      <Mic className="w-4 h-4" />
-                      Speak Now
-                    </>
+              {sttSupported ? (
+                <>
+                  <Button
+                    variant={isListening ? 'accent' : 'primary'}
+                    onClick={() => (isListening ? stopListening() : startListening())}
+                  >
+                    {isListening ? (
+                      <>
+                        <MicOff className="w-4 h-4" />
+                        Stop
+                      </>
+                    ) : (
+                      <>
+                        <Mic className="w-4 h-4" />
+                        Start Speaking
+                      </>
+                    )}
+                  </Button>
+                  {transcript && (
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setTranscript('');
+                        startListening();
+                      }}
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      Try Again
+                    </Button>
                   )}
-                </Button>
+                </>
+              ) : (
+                <p className="w-full text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 p-3 rounded-xl">
+                  Speech recognition is not supported in this browser. You can still listen to English and Telugu audio above, or open SpeakUp Academy in Chrome or Edge to use the microphone.
+                </p>
               )}
             </div>
 
-            {transcript && (
-              <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30">
-                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">
-                  What we heard:
-                </p>
-                <p className="text-sm font-medium text-navy-900 dark:text-white">
-                  “{transcript}”
-                </p>
-              </div>
-            )}
+            {transcript && (() => {
+              const { tokens, missing } = compareSpokenWords(practiceExample.en, transcript);
+              return (
+                <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-navy-800/70 space-y-3">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                      Recognized speech:
+                    </p>
+                    <p className="text-sm font-medium text-navy-900 dark:text-white">
+                      “{transcript}”
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                      Word comparison (green = heard, amber = missing or different):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {tokens.map((tok, i) => (
+                        <span
+                          key={i}
+                          className={`px-2 py-0.5 rounded-md text-xs font-semibold ${
+                            tok.matched
+                              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                              : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 underline decoration-wavy'
+                          }`}
+                        >
+                          {tok.raw}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    {missing.length === 0
+                      ? 'Great! All target words were recognized. Listen at normal speed and try speaking smoothly.'
+                      : `Tip: Practice the highlighted words (${missing.slice(0, 4).join(', ')}) slowly using the Slow (0.65x) button, then try again.`}
+                  </p>
+                </div>
+              );
+            })()}
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
               <Button

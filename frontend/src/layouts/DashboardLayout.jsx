@@ -1,29 +1,52 @@
 import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
+  Award,
   BookOpen,
+  BookText,
+  Bot,
+  Flame,
+  Headphones,
   Home,
+  Languages,
   LayoutDashboard,
   LogOut,
   Menu,
   Mic,
+  PenTool,
+  ShieldCheck,
+  Sparkles,
+  User,
+  Volume2,
   X,
 } from 'lucide-react';
 import BrandLogo from '../components/ui/BrandLogo';
 import ThemeToggle from '../components/ui/ThemeToggle';
+import VoiceGenderToggle from '../components/ui/VoiceGenderToggle';
 import Badge from '../components/ui/Badge';
 import { useAuth } from '../context/AuthContext';
 
 const SIDEBAR_LINKS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/daily-challenge', label: 'Daily Challenge', icon: Flame },
   { to: '/spoken-english', label: 'Spoken English', icon: Mic },
+  { to: '/voice-practice', label: 'Voice & Speech Lab', icon: Volume2 },
+  { to: '/listening', label: 'Listening Lab', icon: Headphones },
+  { to: '/reading', label: 'Reading Academy', icon: BookText },
+  { to: '/writing', label: 'Writing Studio', icon: PenTool },
+  { to: '/english-to-telugu', label: 'English to Telugu', icon: Languages },
+  { to: '/vocabulary', label: 'Vocabulary', icon: Sparkles },
   { to: '/grammar', label: 'Grammar Academy', icon: BookOpen },
+  { to: '/quiz-center', label: 'Quiz & Exam Center', icon: Award },
+  { to: '/ai-tutor', label: 'Smart Tutor', icon: Bot },
+  { to: '/profile', label: 'Profile & Settings', icon: User },
+  { to: '/admin', label: 'Admin Console', icon: ShieldCheck, adminOnly: true },
   { to: '/', label: 'Public Home', icon: Home },
 ];
 
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -47,7 +70,7 @@ export default function DashboardLayout({ children }) {
         </div>
 
         <nav className="space-y-1.5" aria-label="Student Sidebar">
-          {SIDEBAR_LINKS.map((item) => {
+          {SIDEBAR_LINKS.filter((item) => !item.adminOnly || isAdmin).map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -136,6 +159,7 @@ export default function DashboardLayout({ children }) {
             </span>
           </div>
           <div className="flex items-center gap-3">
+            <VoiceGenderToggle />
             <Badge color="orange" className="hidden sm:inline-flex">
               Demo Mode (LocalStorage)
             </Badge>

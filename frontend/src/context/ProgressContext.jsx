@@ -13,6 +13,11 @@ const DEFAULT_PROGRESS = {
   completedSentenceIds: ['basic-01', 'basic-02', 'basic-03'],
   bookmarkedSentenceIds: ['basic-01'],
   completedGrammarIds: ['parts-of-speech'],
+  bookmarkedGrammarIds: ['parts-of-speech'],
+  completedListeningIds: [],
+  completedReadingIds: [],
+  completedWritingIds: [],
+  savedWritingDrafts: [],
   quizScores: {
     'parts-of-speech': 80,
   },
@@ -192,6 +197,93 @@ export function ProgressProvider({ children }) {
     });
   };
 
+  const toggleGrammarBookmark = (topicId) => {
+    setProgress((prev) => {
+      const current = prev.bookmarkedGrammarIds || [];
+      const exists = current.includes(topicId);
+      const bookmarkedGrammarIds = exists
+        ? current.filter((id) => id !== topicId)
+        : [...current, topicId];
+      return { ...prev, bookmarkedGrammarIds };
+    });
+  };
+
+  const toggleListeningComplete = (lessonId, lessonTitle) => {
+    setProgress((prev) => {
+      const current = prev.completedListeningIds || [];
+      const exists = current.includes(lessonId);
+      const completedListeningIds = exists
+        ? current.filter((id) => id !== lessonId)
+        : [...current, lessonId];
+      const recentActivity = exists
+        ? prev.recentActivity
+        : [addActivity(`Completed listening: "${lessonTitle}"`, 'Listening Lab'), ...prev.recentActivity].slice(0, 8);
+      return { ...prev, completedListeningIds, recentActivity };
+    });
+  };
+
+  const toggleReadingComplete = (passageId, passageTitle) => {
+    setProgress((prev) => {
+      const current = prev.completedReadingIds || [];
+      const exists = current.includes(passageId);
+      const completedReadingIds = exists
+        ? current.filter((id) => id !== passageId)
+        : [...current, passageId];
+      const recentActivity = exists
+        ? prev.recentActivity
+        : [addActivity(`Completed reading: "${passageTitle}"`, 'Reading Academy'), ...prev.recentActivity].slice(0, 8);
+      return { ...prev, completedReadingIds, recentActivity };
+    });
+  };
+
+  const toggleWritingComplete = (lessonId, lessonTitle) => {
+    setProgress((prev) => {
+      const current = prev.completedWritingIds || [];
+      const exists = current.includes(lessonId);
+      const completedWritingIds = exists
+        ? current.filter((id) => id !== lessonId)
+        : [...current, lessonId];
+      const recentActivity = exists
+        ? prev.recentActivity
+        : [addActivity(`Completed writing: "${lessonTitle}"`, 'Writing Academy'), ...prev.recentActivity].slice(0, 8);
+      return { ...prev, completedWritingIds, recentActivity };
+    });
+  };
+
+  const saveWritingDraft = (draft) => {
+    setProgress((prev) => {
+      const existing = prev.savedWritingDrafts || [];
+      const nextDraft = {
+        id: draft.id || `draft-${Date.now()}`,
+        lessonId: draft.lessonId,
+        lessonTitle: draft.lessonTitle,
+        content: draft.content,
+        updatedAt: new Date().toLocaleString(),
+      };
+      const filtered = existing.filter((d) => d.id !== nextDraft.id);
+      return {
+        ...prev,
+        savedWritingDrafts: [nextDraft, ...filtered].slice(0, 20),
+        recentActivity: [
+          addActivity(`Saved writing draft: "${draft.lessonTitle}"`, 'Writing Academy'),
+          ...prev.recentActivity,
+        ].slice(0, 8),
+      };
+    });
+  };
+
+  const deleteWritingDraft = (draftId) => {
+    setProgress((prev) => ({
+      ...prev,
+      savedWritingDrafts: (prev.savedWritingDrafts || []).filter((d) => d.id !== draftId),
+    }));
+  };
+
+  const resetProgress = () => {
+    setProgress(DEFAULT_PROGRESS);
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(DEFAULT_PROGRESS));
+  };
+
   const saveCategoryQuizResult = (catId, catTitle, percentage) => {
     setProgress((prev) => ({
       ...prev,
@@ -213,7 +305,11 @@ export function ProgressProvider({ children }) {
   })();
 
   const totalLessonsCompleted =
-    progress.completedSpokenIds.length + progress.completedGrammarIds.length;
+    progress.completedSpokenIds.length +
+    progress.completedGrammarIds.length +
+    (progress.completedListeningIds || []).length +
+    (progress.completedReadingIds || []).length +
+    (progress.completedWritingIds || []).length;
 
   return (
     <ProgressContext.Provider
@@ -224,6 +320,13 @@ export function ProgressProvider({ children }) {
         toggleSpokenLesson,
         toggleSentenceComplete,
         toggleBookmark,
+        toggleGrammarBookmark,
+        toggleListeningComplete,
+        toggleReadingComplete,
+        toggleWritingComplete,
+        saveWritingDraft,
+        deleteWritingDraft,
+        resetProgress,
         logSpeakingPractice,
         saveGrammarQuizResult,
         toggleGrammarTopicComplete,

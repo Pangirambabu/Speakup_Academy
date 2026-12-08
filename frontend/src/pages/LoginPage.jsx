@@ -7,7 +7,7 @@ import Card from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 
 export default function LoginPage() {
-  const { login, loginAsDemo, resetDemoPassword } = useAuth();
+  const { login, loginAsDemo, loginAsDemoAdmin, resetDemoPassword } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -34,6 +34,11 @@ export default function LoginPage() {
   const handleDemoLogin = () => {
     loginAsDemo();
     navigate('/dashboard');
+  };
+
+  const handleDemoAdminLogin = () => {
+    loginAsDemoAdmin();
+    navigate('/admin');
   };
 
   const handleReset = (e) => {
@@ -192,6 +197,15 @@ export default function LoginPage() {
             >
               <Sparkles className="w-4 h-4" />
               Quick Demo Student Login (Ananya)
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={handleDemoAdminLogin}
+            >
+              Demo Admin Login (Content Console)
             </Button>
             <p className="text-center text-sm text-slate-600 dark:text-slate-400">
               Don’t have an account?{' '}

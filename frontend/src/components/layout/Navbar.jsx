@@ -58,7 +58,7 @@ export default function Navbar() {
             <Link to="/dashboard">
               <Button size="sm">
                 <LayoutDashboard className="w-4 h-4" />
-                Dashboard
+                Student Dashboard
               </Button>
             </Link>
           ) : (
@@ -68,8 +68,11 @@ export default function Navbar() {
                   Login
                 </Button>
               </Link>
-              <Link to="/register">
-                <Button size="sm">Sign Up</Button>
+              <Link to="/dashboard">
+                <Button size="sm">
+                  <LayoutDashboard className="w-4 h-4" />
+                  Student Dashboard
+                </Button>
               </Link>
             </>
           )}

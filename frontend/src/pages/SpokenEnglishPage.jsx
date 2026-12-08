@@ -92,6 +92,8 @@ export default function SpokenEnglishPage() {
     speechError,
     setTranscript,
     speak,
+    speakTelugu,
+    speakBilingual,
     stopSpeaking,
     startListening,
     stopListening,
@@ -284,9 +286,31 @@ export default function SpokenEnglishPage() {
             ) : (
               <>
                 <Volume2 className="w-4 h-4 text-blue-600" />
-                Listen
+                Listen EN
               </>
             )}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!ttsSupported}
+            onClick={() =>
+              speakingId === `${item.id}-te`
+                ? stopSpeaking()
+                : speakTelugu(item.te, `${item.id}-te`)
+            }
+          >
+            <Volume2 className="w-4 h-4 text-emerald-500" />
+            {speakingId === `${item.id}-te` ? 'Stop TE' : 'తెలుగు'}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={!ttsSupported}
+            onClick={() => speakBilingual(item.en, item.te, `${item.id}-bi`)}
+          >
+            <Volume2 className="w-4 h-4 text-purple-500" />
+            EN + తెలుగు
           </Button>
           <Button size="sm" onClick={() => openPractice(item)}>
             <Mic className="w-4 h-4" />
@@ -611,7 +635,17 @@ export default function SpokenEnglishPage() {
                               onClick={() => speak(line.en, `${activeCategory.id}-d-${dIdx}-${i}`)}
                               className="text-xs font-semibold text-blue-600 dark:text-cyan-400 inline-flex items-center gap-1 hover:underline cursor-pointer"
                             >
-                              <Volume2 className="w-3.5 h-3.5" /> Listen
+                              <Volume2 className="w-3.5 h-3.5" /> EN
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!ttsSupported}
+                              onClick={() =>
+                                speakTelugu(line.te, `${activeCategory.id}-d-${dIdx}-${i}-te`)
+                              }
+                              className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1 hover:underline cursor-pointer"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" /> తెలుగు
                             </button>
                             <button
                               type="button"
@@ -691,9 +725,11 @@ export default function SpokenEnglishPage() {
                 {ttsSupported && (
                   <button
                     type="button"
-                    onClick={() => speak(`${v.word}. ${v.example}`, `${activeCategory.id}-v-${idx}`)}
+                    onClick={() =>
+                      speakBilingual(`${v.word}. ${v.example}`, v.te, `${activeCategory.id}-v-${idx}`)
+                    }
                     className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-cyan-300 hover:bg-blue-100 cursor-pointer"
-                    aria-label={`Listen to ${v.word}`}
+                    aria-label={`Listen to ${v.word} in English and Telugu`}
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>
@@ -858,8 +894,26 @@ export default function SpokenEnglishPage() {
                 disabled={!ttsSupported}
                 onClick={() => speak(practiceSentence.en, 'practice-tts')}
               >
-                <Volume2 className="w-4 h-4" />
-                Hear Example
+                <Volume2 className="w-4 h-4 text-blue-600" />
+                Hear English
+              </Button>
+
+              <Button
+                variant="outline"
+                disabled={!ttsSupported}
+                onClick={() => speak(practiceSentence.en, 'practice-tts-slow', 0.65)}
+              >
+                <RotateCcw className="w-4 h-4 text-purple-500" />
+                Repeat Slow
+              </Button>
+
+              <Button
+                variant="outline"
+                disabled={!ttsSupported}
+                onClick={() => speakTelugu(practiceSentence.te, 'practice-tts-te')}
+              >
+                <Volume2 className="w-4 h-4 text-emerald-500" />
+                Hear తెలుగు
               </Button>
 
               {sttSupported && (

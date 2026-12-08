@@ -47,7 +47,7 @@ const DAILY_CHALLENGES = [
 export default function DashboardPage() {
   const { user, updateProfile } = useAuth();
   const { progress, averageQuizScore, toggleChallenge, toggleSentenceComplete } = useProgress();
-  const { ttsSupported, speak } = useSpeech();
+  const { ttsSupported, speak, speakTelugu } = useSpeech();
 
   const completedSentenceIds = progress.completedSentenceIds || [];
   const bookmarkedSentenceIds = progress.bookmarkedSentenceIds || [];
@@ -165,14 +165,19 @@ export default function DashboardPage() {
               <option value={60} className="text-slate-900">Goal: 60 min/day</option>
             </select>
 
-            <Link to="/spoken-english">
+            <Link to={recommendedGrammar.length ? '/grammar' : '/spoken-english'}>
               <Button variant="secondary" size="sm">
                 <Mic className="w-4 h-4" />
-                Practice Now
+                Continue Learning
               </Button>
             </Link>
           </div>
         </div>
+
+        {/* Sample Data Notice */}
+        <p className="relative mt-3 text-[11px] text-blue-200/80">
+          * Initial metrics are sample demo data and update live in LocalStorage as you complete lessons, vocabulary, and quizzes.
+        </p>
 
         {/* Daily Goal Progress Bar */}
         <div className="relative mt-6 pt-5 border-t border-white/15">
@@ -275,7 +280,16 @@ export default function DashboardPage() {
                 onClick={() => speak(dailySpotlight.en, 'dashboard-spotlight')}
               >
                 <Volume2 className="w-4 h-4 text-blue-600" />
-                Listen
+                Listen EN
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!ttsSupported}
+                onClick={() => speakTelugu(dailySpotlight.te, 'dashboard-spotlight-te')}
+              >
+                <Volume2 className="w-4 h-4 text-emerald-500" />
+                తెలుగు
               </Button>
               <Button
                 size="sm"
@@ -449,6 +463,71 @@ export default function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      {/* Learning Achievements & Quick Module Links */}
+      <Card className="p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-lg font-bold text-navy-900 dark:text-white flex items-center gap-2">
+              <Trophy className="w-5 h-5 text-amber-500" />
+              Learning Achievements
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Milestones unlocked automatically as you learn
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/vocabulary">
+              <Button size="sm" variant="outline">Vocabulary (20/day)</Button>
+            </Link>
+            <Link to="/quiz-center">
+              <Button size="sm">Quiz &amp; Exam Center</Button>
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            {
+              title: 'First Steps',
+              desc: 'Learn 3+ sentences',
+              unlocked: completedSentenceIds.length >= 3,
+            },
+            {
+              title: 'Grammar Explorer',
+              desc: 'Complete 1+ Grammar topic',
+              unlocked: progress.completedGrammarIds.length >= 1,
+            },
+            {
+              title: 'Streak Keeper',
+              desc: 'Maintain 5+ day streak',
+              unlocked: progress.streakDays >= 5,
+            },
+            {
+              title: 'Quiz Achiever',
+              desc: 'Score 75%+ average',
+              unlocked: averageQuizScore >= 75,
+            },
+          ].map((ach) => (
+            <div
+              key={ach.title}
+              className={`p-4 rounded-2xl border transition-all ${
+                ach.unlocked
+                  ? 'bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/35 dark:to-purple-950/35 border-blue-200 dark:border-blue-800'
+                  : 'bg-slate-50 dark:bg-navy-800/40 border-slate-200 dark:border-slate-800 opacity-60'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="font-bold text-sm text-navy-900 dark:text-white">{ach.title}</span>
+                <Badge color={ach.unlocked ? 'emerald' : 'slate'}>
+                  {ach.unlocked ? 'Unlocked' : 'Locked'}
+                </Badge>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">{ach.desc}</p>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

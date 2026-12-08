@@ -10,9 +10,25 @@ const DEFAULT_DEMO_USER = {
   fullName: 'Ananya Reddy',
   email: 'ananya@speakup.demo',
   password: 'Password123',
+  role: 'student',
   level: 'Beginner',
+  learningLanguage: 'English + Telugu',
+  learningGoal: 'Speak English confidently in college, daily life, and interviews',
   dailyGoalMinutes: 25,
   joinedAt: '2026-01-15',
+};
+
+const DEFAULT_DEMO_ADMIN = {
+  id: 'demo-admin-1',
+  fullName: 'SpeakUp Admin',
+  email: 'admin@speakup.demo',
+  password: 'AdminPassword123',
+  role: 'admin',
+  level: 'Advanced',
+  learningLanguage: 'English + Telugu',
+  learningGoal: 'Manage SpeakUp Academy curriculum & student progress',
+  dailyGoalMinutes: 30,
+  joinedAt: '2026-01-01',
 };
 
 function getStoredUsers() {
@@ -20,10 +36,12 @@ function getStoredUsers() {
     const raw = localStorage.getItem(USERS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     if (!parsed.some((u) => u.email === DEFAULT_DEMO_USER.email)) {
-      const seeded = [DEFAULT_DEMO_USER, ...parsed];
-      localStorage.setItem(USERS_KEY, JSON.stringify(seeded));
-      return seeded;
+      parsed.unshift(DEFAULT_DEMO_USER);
     }
+    if (!parsed.some((u) => u.email === DEFAULT_DEMO_ADMIN.email)) {
+      parsed.push(DEFAULT_DEMO_ADMIN);
+    }
+    localStorage.setItem(USERS_KEY, JSON.stringify(parsed));
     return parsed;
   } catch {
     return [DEFAULT_DEMO_USER];
@@ -47,7 +65,10 @@ export function AuthProvider({ children }) {
       id: userObj.id,
       fullName: userObj.fullName,
       email: userObj.email,
+      role: userObj.role || 'student',
       level: userObj.level || 'Beginner',
+      learningLanguage: userObj.learningLanguage || 'English + Telugu',
+      learningGoal: userObj.learningGoal || 'Speak English confidently every day',
       dailyGoalMinutes: userObj.dailyGoalMinutes || 25,
       joinedAt: userObj.joinedAt || new Date().toISOString().slice(0, 10),
     };
@@ -79,6 +100,15 @@ export function AuthProvider({ children }) {
     saveSession(DEFAULT_DEMO_USER, true);
     return { ok: true };
   };
+
+  const loginAsDemoAdmin = () => {
+    getStoredUsers();
+    saveSession(DEFAULT_DEMO_ADMIN, true);
+    return { ok: true };
+  };
+
+  const getAllDemoUsers = () =>
+    getStoredUsers().map(({ password: _pw, ...safe }) => safe);
 
   const register = ({ fullName, email, password, level }) => {
     const users = getStoredUsers();
@@ -136,8 +166,11 @@ export function AuthProvider({ children }) {
       value={{
         user,
         isAuthenticated: Boolean(user),
+        isAdmin: user?.role === 'admin',
         login,
         loginAsDemo,
+        loginAsDemoAdmin,
+        getAllDemoUsers,
         register,
         resetDemoPassword,
         updateProfile,
